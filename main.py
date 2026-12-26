@@ -1,33 +1,42 @@
-"""Write the one-line entry for the make.fun alarm clock bounty.
+#!/usr/bin/env python3
+"""One line said to an alarm clock.
 
-The entry is a half-asleep snooze bargain: nine more minutes now, paid
-for with breakfast, a two-minute shower, and tomorrow-me taking the blame.
+The joke is snooze math done half asleep: nine stolen minutes get
+paid for by skipping breakfast and a two minute shower, and the
+blame for still being late is outsourced to tomorrow-me.
 """
 
-from pathlib import Path
+import os
 
 ENTRY = (
     "Okay, nine more minutes. I'll skip breakfast, shower in two, "
     "and let tomorrow-me explain why we're late."
 )
+MAX_CHARS = 160
 
 
-def self_check(entry: str = ENTRY) -> None:
-    """Check the gate: one non-empty line of at most 160 characters."""
-    assert entry.strip(), "entry must not be blank"
-    assert "\n" not in entry and "\r" not in entry, "entry must be one line"
-    assert 1 <= len(entry) <= 160, "entry must be 1 to 160 characters"
+def self_check(entry=ENTRY):
+    assert entry == entry.strip()
+    assert "\n" not in entry
+    assert 0 < len(entry) <= MAX_CHARS
+    return entry
 
 
-def main() -> None:
-    self_check()
-    output = Path("/output/entry.txt")
-    if not output.parent.is_dir():
-        output = Path("./entry.txt")
+def write_entry(entry):
     try:
-        output.write_text(ENTRY + "\n", encoding="utf-8")
+        os.makedirs("/output", exist_ok=True)
+        path = "/output/entry.txt"
+        with open(path, "w", encoding="utf-8") as f:
+            f.write(entry + "\n")
     except OSError:
-        Path("./entry.txt").write_text(ENTRY + "\n", encoding="utf-8")
+        path = "./entry.txt"
+        with open(path, "w", encoding="utf-8") as f:
+            f.write(entry + "\n")
+    return path
+
+
+def main():
+    write_entry(self_check())
 
 
 if __name__ == "__main__":
